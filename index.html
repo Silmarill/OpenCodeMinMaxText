@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI AGENT SCHOOL // code with agents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-card: #111111;
+      --primary: #00ff41;
+      --secondary: #00cc33;
+      --accent: #ff00ff;
+      --dim: #004d1a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'IBM Plex Mono', monospace;
+      background: var(--bg);
+      color: var(--primary);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Matrix rain background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 255, 65, 0.03) 2px,
+          rgba(0, 255, 65, 0.03) 4px
+        );
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ASCII Border */
+    .ascii-box {
+      border: 1px solid var(--dim);
+      padding: 24px;
+      position: relative;
+      background: var(--bg-card);
+    }
+
+    .ascii-box::before {
+      content: '╔' attr(data-corner) '════════════════════════════════════╗';
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      color: var(--dim);
+      font-size: 10px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    /* Typography */
+    h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 700;
+      text-shadow: 0 0 10px var(--primary), 0 0 20px var(--dim);
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+
+    h2 {
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 500;
+      margin-bottom: 20px;
+      text-shadow: 0 0 8px var(--dim);
+    }
+
+    h3 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: var(--secondary);
+      margin-bottom: 16px;
+    }
+
+    /* Blinking cursor */
+    .cursor::after {
+      content: '█';
+      animation: blink 1s step-end infinite;
+      color: var(--accent);
+      margin-left: 4px;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 0;
+      position: relative;
+    }
+
+    .hero-content {
+      animation: fadeIn 1s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-ascii {
+      font-size: 12px;
+      line-height: 1.2;
+      color: var(--accent);
+      margin-bottom: 30px;
+      white-space: pre;
+    }
+
+    .tagline {
+      font-size: 18px;
+      color: var(--secondary);
+      margin-bottom: 40px;
+    }
+
+    .tagline span {
+      color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 16px 32px;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: all 0.2s;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .btn:hover {
+      background: var(--primary);
+      color: var(--bg);
+      box-shadow: 0 0 20px var(--primary);
+    }
+
+    .btn-accent {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent);
+      color: var(--bg);
+      box-shadow: 0 0 20px var(--accent);
+    }
+
+    /* Sections */
+    section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--dim);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    /* About Section */
+    .about-grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .terminal-window {
+      background: var(--bg-card);
+      border: 1px solid var(--dim);
+      padding: 20px;
+    }
+
+    .terminal-header {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .terminal-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background: #ff5f56; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #27c93f; }
+
+    .code-block {
+      font-size: 14px;
+      color: var(--secondary);
+    }
+
+    .code-block .keyword { color: var(--accent); }
+    .code-block .func { color: var(--primary); }
+    .code-block .comment { color: #444; }
+
+    /* Curriculum */
+    .curriculum-list {
+      display: grid;
+      gap: 20px;
+    }
+
+    .module {
+      border: 1px solid var(--dim);
+      padding: 24px;
+      transition: all 0.3s;
+    }
+
+    .module:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 15px var(--dim);
+    }
+
+    .module-num {
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .module h3 {
+      color: var(--primary);
+    }
+
+    .module p {
+      font-size: 14px;
+    }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+    }
+
+    .feature {
+      text-align: center;
+      padding: 30px 20px;
+      border: 1px solid var(--dim);
+      transition: all 0.3s;
+    }
+
+    .feature:hover {
+      border-color: var(--accent);
+    }
+
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    /* CTA Section */
+    .cta {
+      text-align: center;
+      padding: 100px 0;
+    }
+
+    .cta h2 {
+      font-size: clamp(24px, 4vw, 36px);
+    }
+
+    .cta p {
+      max-width: 500px;
+      margin: 0 auto 30px;
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 0;
+      text-align: center;
+      border-top: 1px solid var(--dim);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 20px;
+    }
+
+    .footer-links a {
+      color: var(--secondary);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    .copyright {
+      font-size: 12px;
+      color: #333;
+    }
+
+    /* Divider */
+    .divider {
+      text-align: center;
+      padding: 20px 0;
+      color: var(--dim);
+      font-size: 14px;
+      letter-spacing: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      section { padding: 60px 0; }
+      .ascii-box { padding: 16px; }
+      .logo-ascii { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <pre class="logo-ascii">
+██████╗ ███████╗████████╗██████╗  ██████╗ 
+██╔══██╗██╔════╝╚══██╔══╝██╔══██╗██╔═══██╗
+██████╔╝█████╗     ██║   ██████╔╝██║   ██║
+██╔══██╗██╔══╝     ██║   ██╔══██╗██║   ██║
+██║  ██║███████╗   ██║   ██║  ██║╚██████╔╝
+╚═╝  ╚═╝╚══════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ 
+     ██████╗ ██████╗ ███████╗███╗   ███╗
+     ██╔══██╗██╔══██╗██╔════╝████╗ ████║
+     ██████╔╝██████╔╝█████╗  ██╔████╔██║
+     ██╔═══╝ ██╔══██╗██╔══╝  ██║╚██╔╝██║
+     ██║     ██║  ██║███████╗██║ ╚═╝ ██║
+     ╚═╝     ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝</pre>
+        <h1>AI AGENT SCHOOL<span class="cursor"></span></h1>
+        <p class="tagline">
+          Пиши код, который <span>пишет код</span> за тебя
+        </p>
+        <a href="#curriculum" class="btn">начать обучение</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">// что это такое</p>
+        <h2>программирование AI-агентов</h2>
+      </div>
+      <div class="about-grid">
+        <div class="ascii-box" data-corner="">
+          <p>AI-агенты — это автономные программы, которые анализируют задачи, принимают решения и действуют без постоянного участия человека.</p>
+          <p>Мы учим создавать агентов, которые интегрируются с API, анализируют данные, автоматизируют рутину и масштабируются.</p>
+        </div>
+        <div class="terminal-window">
+          <div class="terminal-header">
+            <span class="terminal-dot dot-red"></span>
+            <span class="terminal-dot dot-yellow"></span>
+            <span class="terminal-dot dot-green"></span>
+          </div>
+          <pre class="code-block"><span class="keyword">class</span> <span class="func">AIAgent</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(self, goals):
+        self.goals = goals
+        self.memory = []
+        
+    <span class="keyword">async def</span> <span class="func">execute</span>(self, task):
+        <span class="comment"># Agent thinks, decides, acts</span>
+        plan = <span class="keyword">await</span> self.plan(task)
+        result = <span class="keyword">await</span> self.act(plan)
+        <span class="keyword">return</span> result
+
+<span class="comment"># Your AI agent is ready</span>
+agent = AI_AGENT(goals=[<span class="string">"automate"</span>, <span class="string">"scale"</span>])
+<span class="keyword">await</span> agent.execute(<span class="string">"build a startup"</span>)</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="curriculum">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">// учебная программа</p>
+        <h2>4 модуля</h2>
+      </div>
+      <div class="curriculum-list">
+        <div class="module">
+          <p class="module-num">[01/04]</p>
+          <h3>основы AI-агентов</h3>
+          <p>Архитектура агентов, LLM-интеграция, промпт-инжиниринг. Работа с OpenAI, Anthropic, локальными моделями.</p>
+        </div>
+        <div class="module">
+          <p class="module-num">[02/04]</p>
+          <h3>инструменты и фреймворки</h3>
+          <p>LangChain, AutoGen, CrewAI. Создание агентов с памятью, Tool_use, RAG-системы.</p>
+        </div>
+        <div class="module">
+          <p class="module-num">[03/04]</p>
+          <h3>автоматизация и интеграции</h3>
+          <p>API-интеграции, работа с базами данных, веб-скрапинг, автоматизация процессов.</p>
+        </div>
+        <div class="module">
+          <p class="module-num">[04/04]</p>
+          <h3>проектная работа</h3>
+          <p>Создание полноценного AI-агента для реальной задачи. Деплой, мониторинг, оптимизация.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">// почему мы</p>
+        <h2>преимущества</h2>
+      </div>
+      <div class="features-grid">
+        <div class="feature">
+          <div class="feature-icon">◈</div>
+          <h3>практика</h3>
+          <p>80% времени — написание кода. Каждый урок — работающий проект.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">◉</div>
+          <h3>сообщество</h3>
+          <p>Доступ к закрытому чату разработчиков, менторство, партнеры-работодатели.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">◆</div>
+          <h3>карьера</h3>
+          <p>Помогаем с трудоустройством. Рекомендации в AI-стартапы и IT-компании.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="join">
+    <div class="container">
+      <p class="section-label">// записаться</p>
+      <h2>начни программировать<br>с AI уже сегодня<span class="cursor"></span></h2>
+      <p>Первый модуль бесплатно. Оплата после старта.</p>
+      <a href="#" class="btn btn-accent">записаться на курс</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="#">telegram</a>
+        <a href="#">github</a>
+        <a href="#">email</a>
+      </div>
+      <p class="copyright">© 2026 AI AGENT SCHOOL. SYSTEM ONLINE.</p>
+    </div>
+  </footer>
+</body>
+</html>
